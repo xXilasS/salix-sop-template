@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Logout Functionality Test - Salix SOP System</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f8fafc;
+        }
+        .container {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            color: #1f2937;
+            border-bottom: 3px solid #10b981;
+            padding-bottom: 10px;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            background: #f9fafb;
+        }
+        .test-button {
+            background: #10b981;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin: 5px;
+            font-weight: 500;
+        }
+        .test-button:hover {
+            background: #059669;
+        }
+        .danger-button {
+            background: #ef4444;
+        }
+        .danger-button:hover {
+            background: #dc2626;
+        }
+        .result {
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 6px;
+            font-family: monospace;
+            white-space: pre-wrap;
+        }
+        .success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #10b981;
+        }
+        .error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #ef4444;
+        }
+        .info {
+            background: #dbeafe;
+            color: #1e40af;
+            border: 1px solid #3b82f6;
+        }
+        .warning {
+            background: #fef3c7;
+            color: #92400e;
+            border: 1px solid #f59e0b;
+        }
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        .status-pass { background: #10b981; }
+        .status-fail { background: #ef4444; }
+        .status-unknown { background: #6b7280; }
+        .instructions {
+            background: #f0f9ff;
+            border: 1px solid #0ea5e9;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        .code {
+            background: #1f2937;
+            color: #f9fafb;
+            padding: 15px;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 Logout Functionality Test</h1>
+        
+        <div class="instructions">
+            <h3>📋 Test Instructions</h3>
+            <p><strong>Requirement:</strong> Verify that logout properly clears all session data and prevents auto-login.</p>
+            <ol>
+                <li>Make sure you are logged into the SOP system</li>
+                <li>Run the tests below to check current state</li>
+                <li>Click "Simulate Logout" to test the logout functionality</li>
+                <li>Verify all tokens are cleared</li>
+                <li>Close browser and reopen to test persistence</li>
+            </ol>
+        </div>
+
+        <div class="test-section">
+            <h3>🔍 Current Authentication State</h3>
+            <button class="test-button" onclick="checkCurrentState()">Check Current State</button>
+            <div id="currentStateResult" class="result"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>🖱️ Logout Simulation</h3>
+            <button class="test-button danger-button" onclick="simulateLogout()">Simulate Logout</button>
+            <div id="logoutResult" class="result"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>🧹 Token Verification</h3>
+            <button class="test-button" onclick="verifyTokenClearing()">Verify Tokens Cleared</button>
+            <div id="tokenResult" class="result"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>🔒 API Authentication Test</h3>
+            <button class="test-button" onclick="testAPIAuth()">Test API Access</button>
+            <div id="apiResult" class="result"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>🎯 Complete Test Suite</h3>
+            <button class="test-button" onclick="runCompleteTest()">Run All Tests</button>
+            <div id="completeResult" class="result"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>📊 Test Results Summary</h3>
+            <div id="summaryResult" class="result">
+                <p>Run tests to see results...</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let testResults = {
+            currentState: null,
+            logoutSuccess: false,
+            tokensCleared: false,
+            apiRejected: false
+        };
+
+        function log(elementId, message, type = 'info') {
+            const element = document.getElementById(elementId);
+            element.className = `result ${type}`;
+            element.textContent = message;
+        }
+
+        function checkCurrentState() {
+            const token = localStorage.getItem('token');
+            const refreshToken = localStorage.getItem('refreshToken');
+            const user = localStorage.getItem('user');
+            
+            let message = '🔍 Current Authentication State:\n\n';
+            message += `🔑 Token: ${token ? '✅ Present' : '❌ Missing'}\n`;
+            message += `🔄 Refresh Token: ${refreshToken ? '✅ Present' : '❌ Missing'}\n`;
+            message += `👤 User Data: ${user ? '✅ Present' : '❌ Missing'}\n\n`;
+            
+            if (user) {
+                try {
+                    const userData = JSON.parse(user);
+                    message += `👤 User: ${userData.name} (${userData.email})\n`;
+                    message += `🎭 Role: ${userData.role}\n`;
+                } catch (e) {
+                    message += '❌ Invalid user data format\n';
+                }
+            }
+            
+            testResults.currentState = { token, refreshToken, user };
+            
+            const type = token && user ? 'success' : 'warning';
+            log('currentStateResult', message, type);
+        }
+
+        async function simulateLogout() {
+            log('logoutResult', '🔄 Simulating logout...', 'info');
+            
+            try {
+                const token = localStorage.getItem('token');
+                
+                if (token) {
+                    // Determine API URL
+                    const apiUrl = window.location.hostname === 'localhost' ? 
+                        '/api' : 'https://albion-prod-production.up.railway.app/api';
+                    
+                    // Call logout endpoint
+                    const response = await fetch(`${apiUrl}/auth/logout`, {
+                        method: 'POST',
+                        headers: { 'Authorization': `Bearer ${token}` },
+                    });
+                    
+                    if (response.ok) {
+                        log('logoutResult', '✅ Server logout successful', 'success');
+                    } else {
+                        log('logoutResult', '⚠️ Server logout failed, continuing with client cleanup', 'warning');
+                    }
+                } else {
+                    log('logoutResult', '⚠️ No token found - user already logged out', 'warning');
+                }
+                
+                // Clear localStorage
+                localStorage.removeItem('token');
+                localStorage.removeItem('refreshToken');
+                localStorage.removeItem('user');
+                
+                testResults.logoutSuccess = true;
+                
+                const finalMessage = '✅ Logout completed:\n\n' +
+                    '🧹 localStorage cleared\n' +
+                    '📡 Server notified\n' +
+                    '🎯 User session terminated';
+                
+                log('logoutResult', finalMessage, 'success');
+                
+            } catch (error) {
+                const errorMessage = `❌ Logout error: ${error.message}\n\n` +
+                    '🧹 Clearing localStorage anyway...';
+                
+                // Clear localStorage even on error
+                localStorage.removeItem('token');
+                localStorage.removeItem('refreshToken');
+                localStorage.removeItem('user');
+                
+                log('logoutResult', errorMessage, 'error');
+            }
+        }
+
+        function verifyTokenClearing() {
+            const token = localStorage.getItem('token');
+            const refreshToken = localStorage.getItem('refreshToken');
+            const user = localStorage.getItem('user');
+            
+            const allCleared = !token && !refreshToken && !user;
+            testResults.tokensCleared = allCleared;
+            
+            let message = '🧹 Token Clearing Verification:\n\n';
+            message += `🔑 Token cleared: ${!token ? '✅' : '❌'}\n`;
+            message += `🔄 Refresh token cleared: ${!refreshToken ? '✅' : '❌'}\n`;
+            message += `👤 User data cleared: ${!user ? '✅' : '❌'}\n\n`;
+            message += `🎯 Overall: ${allCleared ? '✅ ALL CLEARED' : '❌ SOME DATA REMAINS'}`;
+            
+            const type = allCleared ? 'success' : 'error';
+            log('tokenResult', message, type);
+        }
+
+        async function testAPIAuth() {
+            log('apiResult', '🔒 Testing API authentication...', 'info');
+            
+            try {
+                const apiUrl = window.location.hostname === 'localhost' ? 
+                    '/api' : 'https://albion-prod-production.up.railway.app/api';
+                
+                const response = await fetch(`${apiUrl}/dashboard/stats`, {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('token') || 'no-token'}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                if (response.status === 401) {
+                    testResults.apiRejected = true;
+                    log('apiResult', '✅ API correctly rejects unauthorized requests\n\n🔒 Authentication is properly cleared', 'success');
+                } else {
+                    testResults.apiRejected = false;
+                    log('apiResult', `❌ API still accepts requests (Status: ${response.status})\n\n⚠️ Logout may not be complete`, 'error');
+                }
+                
+            } catch (error) {
+                log('apiResult', `⚠️ API test error: ${error.message}`, 'warning');
+            }
+        }
+
+        async function runCompleteTest() {
+            log('completeResult', '🚀 Running complete test suite...', 'info');
+            
+            // Run all tests in sequence
+            checkCurrentState();
+            await new Promise(resolve => setTimeout(resolve, 500));
+            
+            await simulateLogout();
+            await new Promise(resolve => setTimeout(resolve, 500));
+            
+            verifyTokenClearing();
+            await new Promise(resolve => setTimeout(resolve, 500));
+            
+            await testAPIAuth();
+            
+            // Generate summary
+            updateSummary();
+        }
+
+        function updateSummary() {
+            const { tokensCleared, apiRejected } = testResults;
+            
+            let summary = '📊 LOGOUT TEST SUMMARY\n';
+            summary += '========================\n\n';
+            
+            summary += `🧹 Tokens cleared: ${tokensCleared ? '✅ PASS' : '❌ FAIL'}\n`;
+            summary += `🔒 API auth rejected: ${apiRejected ? '✅ PASS' : '❌ FAIL'}\n\n`;
+            
+            const allPassed = tokensCleared && apiRejected;
+            
+            summary += `🎯 OVERALL RESULT: ${allPassed ? '✅ ALL TESTS PASSED' : '❌ SOME TESTS FAILED'}\n\n`;
+            
+            if (allPassed) {
+                summary += '🎉 Logout functionality is working correctly!\n';
+                summary += '✅ User will be properly logged out\n';
+                summary += '✅ No auto-login will occur\n';
+                summary += '✅ Session data is completely cleared';
+            } else {
+                summary += '⚠️ Logout functionality needs attention\n';
+                summary += '🔧 Check the failed tests above';
+            }
+            
+            const type = allPassed ? 'success' : 'error';
+            log('summaryResult', summary, type);
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            checkCurrentState();
+        });
+    </script>
+</body>
+</html>

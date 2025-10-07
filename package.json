@@ -1,0 +1,22 @@
+{
+  "name": "salix-sop-template",
+  "version": "1.0.0",
+  "description": "Salix SOP System - Client Template",
+  "private": true,
+  "scripts": {
+    "install-all": "cd backend && npm install && cd ../frontend && npm install",
+    "start": "cd backend && npm start",
+    "dev": "cd backend && npm run dev",
+    "build": "cd frontend && npm run build",
+    "test": "cd backend && npm test"
+  },
+  "keywords": [
+    "sop",
+    "compliance",
+    "usda",
+    "salix",
+    "template"
+  ],
+  "author": "Salix Technologies",
+  "license": "PROPRIETARY"
+}
