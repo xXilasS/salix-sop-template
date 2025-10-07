@@ -2,14 +2,21 @@
 nixPkgs = ['nodejs-18_x', 'npm-9_x']
 
 [phases.install]
-cmds = ['npm ci']
+cmds = [
+  'echo "Installing root dependencies..."',
+  'npm ci',
+  'echo "Installing backend dependencies..."',
+  'cd backend && npm ci --only=production',
+  'echo "Installing frontend dependencies..."',
+  'cd frontend && npm ci'
+]
 
 [phases.build]
 cmds = [
-  'cd backend && npm ci',
-  'cd frontend && npm ci',
-  'cd frontend && npm run build'
+  'echo "Building frontend..."',
+  'cd frontend && npm run build',
+  'echo "Frontend build complete!"'
 ]
 
 [start]
-cmd = 'node deploy.js'
+cmd = 'node start.js'

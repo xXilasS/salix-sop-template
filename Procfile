@@ -1,1 +1,1 @@
-web: node deploy.js
+web: node start.js

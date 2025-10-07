@@ -1,9 +1,8 @@
 [build]
 builder = "nixpacks"
-buildCommand = "echo 'Build will be handled by deploy script'"
 
 [deploy]
-startCommand = "node deploy.js"
+startCommand = "node start.js"
 healthcheckPath = "/health"
 healthcheckTimeout = 300
 restartPolicyType = "ON_FAILURE"

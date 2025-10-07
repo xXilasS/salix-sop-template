@@ -1,42 +1,41 @@
 #!/usr/bin/env node
 
 /**
- * Railway Deployment Script for Salix SOP Template
- * Ensures proper installation and build process
+ * Railway Start Script for Salix SOP Template
+ * Simple server startup without build tasks
  */
 
-const { execSync } = require('child_process');
+const { spawn } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 
-console.log('🚀 Starting Salix SOP Template deployment...');
+console.log('🚀 Starting Salix SOP Template server...');
 
 // Check if we're in the right directory
-if (!fs.existsSync('backend') || !fs.existsSync('frontend')) {
-  console.error('❌ Error: backend and frontend directories not found');
+if (!fs.existsSync('backend')) {
+  console.error('❌ Error: backend directory not found');
   process.exit(1);
 }
 
-try {
-  // Install backend dependencies
-  console.log('📦 Installing backend dependencies...');
-  execSync('cd backend && npm ci --only=production', { stdio: 'inherit' });
+// Change to backend directory and start server
+process.chdir('backend');
 
-  // Install frontend dependencies
-  console.log('📦 Installing frontend dependencies...');
-  execSync('cd frontend && npm ci', { stdio: 'inherit' });
+console.log('🎯 Starting backend server...');
+console.log('📁 Working directory:', process.cwd());
+console.log('🌐 Port:', process.env.PORT || 3001);
 
-  // Build frontend
-  console.log('🏗️ Building frontend...');
-  execSync('cd frontend && npm run build', { stdio: 'inherit' });
+// Start the server
+const server = spawn('node', ['working-server.js'], {
+  stdio: 'inherit',
+  env: process.env
+});
 
-  console.log('✅ Deployment preparation complete!');
-  console.log('🎯 Starting backend server...');
-  
-  // Start the backend server
-  execSync('cd backend && node working-server.js', { stdio: 'inherit' });
-
-} catch (error) {
-  console.error('❌ Deployment failed:', error.message);
+server.on('error', (error) => {
+  console.error('❌ Server failed to start:', error.message);
   process.exit(1);
-}
+});
+
+server.on('exit', (code) => {
+  console.log(`🔄 Server exited with code ${code}`);
+  process.exit(code);
+});
