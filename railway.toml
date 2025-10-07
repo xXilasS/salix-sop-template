@@ -1,0 +1,14 @@
+[build]
+builder = "nixpacks"
+buildCommand = "echo 'Build will be handled by deploy script'"
+
+[deploy]
+startCommand = "node deploy.js"
+healthcheckPath = "/health"
+healthcheckTimeout = 300
+restartPolicyType = "ON_FAILURE"
+restartPolicyMaxRetries = 3
+
+[env]
+NODE_ENV = "production"
+PORT = "3001"

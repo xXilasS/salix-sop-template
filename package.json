@@ -5,9 +5,10 @@
   "private": true,
   "scripts": {
     "install-all": "cd backend && npm install && cd ../frontend && npm install",
-    "start": "cd backend && npm start",
+    "postinstall": "cd backend && npm ci && cd ../frontend && npm ci",
+    "start": "cd backend && node working-server.js",
     "dev": "cd backend && npm run dev",
-    "build": "cd frontend && npm run build",
+    "build": "cd frontend && npm ci && npm run build",
     "test": "cd backend && npm test"
   },
   "keywords": [
@@ -18,5 +19,13 @@
     "template"
   ],
   "author": "Salix Technologies",
-  "license": "PROPRIETARY"
+  "license": "PROPRIETARY",
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=9.0.0"
+  },
+  "dependencies": {
+    "concurrently": "^8.2.2"
+  },
+  "devDependencies": {}
 }
